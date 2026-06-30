@@ -57,6 +57,21 @@ interface DockerTimeoutState {
 	timeoutSec: number;
 }
 
+/**
+ * Build a dockerode client from a socket/endpoint string. Supports a unix
+ * socket or named-pipe path, an `npipe://` URL, or a `tcp://`/`http://` TCP
+ * endpoint. TCP is required on Windows: the Bun runtime can't open the Docker
+ * named pipe via socketPath, so point DOCKER_SOCKET at Docker Desktop's TCP
+ * endpoint ("Expose daemon on tcp://localhost:2375 without TLS").
+ */
+function createDockerClient(socket: string): Docker {
+	const tcp = /^(?:tcp|http):\/\/(?:[^@/]*@)?([^:/]+):(\d+)/.exec(socket);
+	if (tcp) {
+		return new Docker({ host: tcp[1], port: Number(tcp[2]), protocol: "http" });
+	}
+	return new Docker({ socketPath: socket.replace(/^npipe:\/\//, "") });
+}
+
 export class DockerService implements ContainerBackend {
 	readonly type = "docker" as const;
 	readonly supportsPause = true;
@@ -74,7 +89,7 @@ export class DockerService implements ContainerBackend {
 		statePath?: string | null;
 		imagePullWaitMs?: number;
 	}) {
-		this.docker = new Docker({ socketPath: opts.socketPath });
+		this.docker = createDockerClient(opts.socketPath);
 		// The E2B SDK retries a 503 that carries Should-Retry within its 60 s
 		// request timeout, so answer within a fraction of it and let the SDK
 		// come back rather than holding one attempt for the whole window.
