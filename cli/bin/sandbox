@@ -4,7 +4,8 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const bin = join(dirname(fileURLToPath(import.meta.url)), "native", "sandbox");
+const binName = process.platform === "win32" ? "sandbox.exe" : "sandbox";
+const bin = join(dirname(fileURLToPath(import.meta.url)), "native", binName);
 
 if (!existsSync(bin)) {
 	await import("./install.js");
