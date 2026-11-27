@@ -1,0 +1,8 @@
+# Files that run inside Linux containers or under sh/bash must keep LF line
+# endings, even in a Windows checkout (Git for Windows defaults to
+# core.autocrlf=true). A CRLF shebang fails with "/bin/sh^M: not found".
+*.sh                         text eol=lf
+cli/bin/sandbox              text eol=lf
+docker/sandbox/sandbox-portf text eol=lf
+Dockerfile                   text eol=lf
+scripts/envd-release         text eol=lf
