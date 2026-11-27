@@ -67,4 +67,27 @@ describe("serve command", () => {
 
 		expect(process.env.SANDBOX_BACKEND).toBeUndefined();
 	});
+
+	it("prints the API key and config path on every start", async () => {
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		readConfigMock.mockReturnValue({ apiKey: "e2b_00000000000000" });
+
+		await run([]);
+
+		const output = log.mock.calls.map((c) => c.join(" ")).join("\n");
+		expect(output).toContain("API key: e2b_00000000000000");
+		expect(output).toMatch(/Config: +\S*config\.json/);
+		log.mockRestore();
+	});
+
+	it("prints nothing when API_KEYS comes from the environment", async () => {
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		process.env.API_KEYS = "e2b_fromenv";
+
+		await run([]);
+
+		expect(readConfigMock).not.toHaveBeenCalled();
+		expect(log).not.toHaveBeenCalled();
+		log.mockRestore();
+	});
 });
