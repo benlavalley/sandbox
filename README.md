@@ -64,6 +64,8 @@ If your Docker endpoint isn't on localhost:2375, set `DOCKER_SOCKET=tcp://host:p
 
 To cross-compile the Windows binary from macOS or Linux, run `scripts/build.sh`, which produces `cli/dist/sandbox-windows-amd64.tar.gz` along with the other platforms.
 
+For running it as a service, updating, releases, and troubleshooting on every platform, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ### Persistent OrbStack control plane
 
 To run the control plane itself in Docker on macOS, start OrbStack at login and
