@@ -1,6 +1,11 @@
 import { config } from "./config.ts";
 import { createApp } from "./app.ts";
 import {
+	dockerUnreachableMessage,
+	isDockerConnError,
+	preflightDocker,
+} from "./docker-preflight.ts";
+import {
 	handleProxyRequest,
 	resolveDebugSandbox,
 	resolveSandboxByToken,
@@ -8,6 +13,28 @@ import {
 import { Hono } from "hono";
 
 const { app, backends, sandboxService } = createApp();
+
+// Backstop: a Docker connection error that escapes as an unhandled rejection
+// gets the actionable message instead of a raw stack trace.
+process.on("unhandledRejection", (err) => {
+	console.error(
+		isDockerConnError(err)
+			? `\n${dockerUnreachableMessage(config.dockerSocket, err)}\n`
+			: err,
+	);
+	process.exit(1);
+});
+
+// Check Docker before binding ports. With no other backend there is nothing
+// to serve, so exit; alongside a macOS backend, warn and keep serving it.
+const dockerError = await preflightDocker(backends.linux);
+if (dockerError) {
+	console.error(
+		`\n${dockerUnreachableMessage(config.dockerSocket, dockerError)}\n`,
+	);
+	if (!backends.macos) process.exit(1);
+	console.error("  Continuing with the macOS backend only.\n");
+}
 
 // Download the default template before the first create needs it.
 backends.linux.prefetchImage?.("base");
