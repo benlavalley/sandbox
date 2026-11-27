@@ -31,6 +31,39 @@ brew install circlesac/tap/sandbox
 sandbox serve
 ```
 
+### Windows (Docker Desktop)
+
+On Windows the control plane runs the Docker backend, so sandboxes are Linux containers. Shuru and Tart need macOS.
+
+**Prerequisites:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) and [Git for Windows](https://git-scm.com/download/win). The installer installs [Bun](https://bun.sh) if it's missing.
+
+**1. Expose the Docker TCP endpoint.** The CLI runs on Bun, which can't open Docker's Windows named pipe, so it talks to Docker over TCP instead. In Docker Desktop, turn on **Settings → General → "Expose daemon on tcp://localhost:2375 without TLS"**, then click Apply & restart. On Windows, `DOCKER_SOCKET` defaults to `tcp://localhost:2375`, so no other configuration is needed.
+
+> [!WARNING]
+> Port 2375 without TLS is an unauthenticated Docker endpoint. Docker Desktop binds it to localhost, which is fine on a dev machine, but anything that can reach `localhost:2375` controls Docker. Don't enable it on a shared machine.
+
+**2. Install from source** (PowerShell). The installer clones the repo, compiles `sandbox.exe` with Bun, and installs it to `%LOCALAPPDATA%\Programs\sandbox`:
+
+```powershell
+irm https://raw.githubusercontent.com/circlesac/sandbox/main/scripts/install.ps1 | iex
+
+# Put it on PATH for new shells (or use $env:Path for the current one)
+setx PATH "$env:LOCALAPPDATA\Programs\sandbox;$env:PATH"
+```
+
+To build from a fork or another branch, set `$env:SANDBOX_REPO` and `$env:SANDBOX_BRANCH` before running the installer. To install somewhere else, set `$env:PREFIX`.
+
+**3. Build the base image and start:**
+
+```powershell
+docker build -t sandbox-base:latest docker/sandbox   # from a checkout of this repo
+sandbox serve
+```
+
+If your Docker endpoint isn't on localhost:2375, set `DOCKER_SOCKET=tcp://host:port`. `sandbox service` is macOS-only because it uses launchd, so run `sandbox serve` in a terminal or under a Windows service wrapper.
+
+To cross-compile the Windows binary from macOS or Linux, run `scripts/build.sh`, which produces `cli/dist/sandbox-windows-amd64.tar.gz` along with the other platforms.
+
 ### Persistent OrbStack control plane
 
 To run the control plane itself in Docker on macOS, start OrbStack at login and
