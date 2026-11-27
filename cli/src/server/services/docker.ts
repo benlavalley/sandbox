@@ -64,7 +64,7 @@ interface DockerTimeoutState {
  * named pipe via socketPath, so point DOCKER_SOCKET at Docker Desktop's TCP
  * endpoint ("Expose daemon on tcp://localhost:2375 without TLS").
  */
-function createDockerClient(socket: string): Docker {
+export function createDockerClient(socket: string): Docker {
 	const tcp = /^(?:tcp|http):\/\/(?:[^@/]*@)?([^:/]+):(\d+)/.exec(socket);
 	if (tcp) {
 		return new Docker({ host: tcp[1], port: Number(tcp[2]), protocol: "http" });
