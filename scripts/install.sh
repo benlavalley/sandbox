@@ -7,16 +7,16 @@
 # a published GitHub release. This one clones a branch and compiles it with Bun.
 #
 # Quick start:
-#   curl -fsSL https://raw.githubusercontent.com/benlavalley/sandbox/windows-support/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/circlesac/sandbox/main/scripts/install.sh | bash
 #
 # Env overrides:
-#   SANDBOX_REPO=benlavalley/sandbox          # source repo
-#   SANDBOX_BRANCH=windows-support    # branch/tag to build
+#   SANDBOX_REPO=circlesac/sandbox          # source repo
+#   SANDBOX_BRANCH=main    # branch/tag to build
 #   PREFIX=/usr/local/bin                     # install dir (must be on PATH)
 set -euo pipefail
 
-REPO="${SANDBOX_REPO:-benlavalley/sandbox}"
-BRANCH="${SANDBOX_BRANCH:-windows-support}"
+REPO="${SANDBOX_REPO:-circlesac/sandbox}"
+BRANCH="${SANDBOX_BRANCH:-main}"
 
 if [ -n "${PREFIX:-}" ]; then
   INSTALL_DIR="$PREFIX"

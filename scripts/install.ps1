@@ -2,17 +2,17 @@
 # building it from source with Bun (no prebuilt release required).
 #
 # Quick start (PowerShell):
-#   irm https://raw.githubusercontent.com/benlavalley/sandbox/windows-support/scripts/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/circlesac/sandbox/main/scripts/install.ps1 | iex
 #
 # Env overrides:
-#   $env:SANDBOX_REPO   = "benlavalley/sandbox"
-#   $env:SANDBOX_BRANCH = "windows-support"
+#   $env:SANDBOX_REPO   = "circlesac/sandbox"
+#   $env:SANDBOX_BRANCH = "main"
 #   $env:PREFIX         = "$env:LOCALAPPDATA\Programs\sandbox"   # install dir
 
 $ErrorActionPreference = "Stop"
 
-$Repo   = if ($env:SANDBOX_REPO)   { $env:SANDBOX_REPO }   else { "benlavalley/sandbox" }
-$Branch = if ($env:SANDBOX_BRANCH) { $env:SANDBOX_BRANCH } else { "windows-support" }
+$Repo   = if ($env:SANDBOX_REPO)   { $env:SANDBOX_REPO }   else { "circlesac/sandbox" }
+$Branch = if ($env:SANDBOX_BRANCH) { $env:SANDBOX_BRANCH } else { "main" }
 $InstallDir = if ($env:PREFIX) { $env:PREFIX } else { "$env:LOCALAPPDATA\Programs\sandbox" }
 
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
