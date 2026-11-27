@@ -9,7 +9,8 @@
 # Requirements: gh (brew install gh) authenticated via `gh auth login`.
 #
 # Usage:
-#   scripts/release.sh [version]      # version defaults to cli/package.json
+#   scripts/release.sh <version>      # e.g. 27.1.0; defaults to cli/package.json's
+#                                     # version, which source checkouts don't have
 # Env:
 #   SANDBOX_RELEASE_REPO=owner/repo   # defaults to the 'origin' remote
 set -euo pipefail
@@ -23,7 +24,8 @@ gh auth status >/dev/null 2>&1 || { echo "error: gh is not authenticated — run
 
 REPO="${SANDBOX_RELEASE_REPO:-$(git -C "$ROOT" remote get-url origin \
   | sed -E 's#^(https://|git@)([^@/]+@)?github\.com[:/]##; s#\.git$##')}"
-VERSION="${1:-$(node -p "require('$CLI/package.json').version")}"
+VERSION="${1:-$(node -p "require('$CLI/package.json').version ?? ''")}"
+[ -n "$VERSION" ] || { echo "error: no version — pass one: scripts/release.sh 27.1.0"; exit 1; }
 TAG="v$VERSION"
 BRANCH="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD)"
 
