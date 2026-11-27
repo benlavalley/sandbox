@@ -42,6 +42,10 @@ jobs:
           - os: ubuntu-latest
             bun_target: bun-linux-arm64
             name: sandbox-linux-arm64
+          - os: ubuntu-latest
+            bun_target: bun-windows-x64
+            name: sandbox-windows-amd64
+            bin: sandbox.exe
 
     runs-on: ${{ matrix.os }}
     steps:
@@ -58,7 +62,7 @@ jobs:
         run: cd cli && bun install --frozen-lockfile
 
       - name: Build
-        run: cd cli && bun build --compile --target=${{ matrix.bun_target }} src/index.ts --outfile sandbox
+        run: cd cli && bun build --compile --target=${{ matrix.bun_target }} src/index.ts --outfile ${{ matrix.bin || 'sandbox' }}
 
       - name: Re-sign darwin binary
         if: startsWith(matrix.bun_target, 'bun-darwin')
@@ -67,7 +71,7 @@ jobs:
           codesign --force --deep -s - cli/sandbox
 
       - name: Package
-        run: tar czf ${{ matrix.name }}.tar.gz -C cli sandbox
+        run: tar czf ${{ matrix.name }}.tar.gz -C cli ${{ matrix.bin || 'sandbox' }}
 
       - name: Package Debian artifact
         if: startsWith(matrix.bun_target, 'bun-linux')
